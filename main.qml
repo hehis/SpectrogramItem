@@ -2,14 +2,12 @@
 import QtQuick.Controls 2.2
 import QtQuick.Layouts 1.15
 import VoiceAI 1.0
-// import QtDataVisualization 1.0
 
 ApplicationWindow {
     objectName: "mainWindow"
     visible: true
     width: 600
     height: 360
-
 
     ColumnLayout{
         anchors.fill: parent
@@ -22,14 +20,23 @@ ApplicationWindow {
                 color: "white"
             }
             onClicked: {
-                spect.loadFile("16k.wav");
+                for(var i = 0; i < 1; i++)
+                {
+                    repeater.itemAt(i).loadFile("16k.wav");
+                }
             }
         }
 
-        SpectrogramItem{
-            id: spect
-            Layout.fillWidth: true;
-            Layout.fillHeight: true;
+        Repeater{
+            id: repeater;
+            model: 1
+            SpectrogramItem{
+                id: spect
+                Layout.fillWidth: true;
+                Layout.fillHeight: true;
+            }
         }
+
+
     }
 }

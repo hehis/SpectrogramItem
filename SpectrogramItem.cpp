@@ -1,4 +1,4 @@
-
+﻿
 #include "SpectrogramItem.h"
 
 
@@ -51,11 +51,11 @@ SpectrogramWorker::SpectrogramWorker(QObject* parent)
 
 void SpectrogramWorker::calcSpec(StudioSepFrameParams params, StudioSpecOpts specOpts, int width, bool isAllocate, QByteArray pcmData)
 {
-    m_mutex.lock();
-    //qDebug() << __FUNCTION__ << "start" ;
+    //m_mutex.lock();
+    qDebug() << __FUNCTION__ << "start" ;
     m_stop = false;
     getFrameIndexByPixels(width, 0, params.sampleCount, m_where);
-    params.sampleData = (short*)pcmData.data();
+    //params.sampleData = (short*)pcmData.data();
     params.sampleIndex = m_where.data();
     params.sampleIndexSize = width;
     params.start_idx = 0;
@@ -92,13 +92,14 @@ void SpectrogramWorker::calcSpec(StudioSepFrameParams params, StudioSpecOpts spe
             float value;
             float level;
             value = specData[i + j * imgHeight];
+
             level = (value - lrange) / range;
             color = ColorMapFactory::getInstance()->getColor(level, ColorMapType(0));
             imgData[j  + (imgHeight - 1 - i) * imgWidth] = color;
         }
     }
-    //qDebug() << __FUNCTION__ << "end" << m_stop;
-    m_mutex.unlock();
+    qDebug() << __FUNCTION__ << "end" << m_stop;
+    //m_mutex.unlock();
     emit sigCalcFinished(img);
 }
 
@@ -135,20 +136,18 @@ SpectrogramItem::SpectrogramItem(QQuickItem *parent)
 
 void SpectrogramItem::calcImage()
 {
-    disconnect(this, &SpectrogramItem::sigCalcSpec,
-            m_specWorker, &SpectrogramWorker::calcSpec);
     auto sampleCount = m_pcmData.size() / 2;
-    StudioSepFrameParams          params{};
+    StudioSepFrameParams          params;
     params.sampleData = (short*)m_pcmData.data();
     params.sampleCount = sampleCount;
     //params.sampleIndexSize = m_where.size();
     //params.sampleIndex = m_where.data();
     params.start_idx = 0;
-    params.stop_idx = (sampleCount > 0) ? (sampleCount - 1) : 0;
+    params.stop_idx = params.sampleIndexSize - 1;
     params.fs = 16000;
     params.bits = 16;
 
-    StudioSpecOpts                specOpts{};
+    StudioSpecOpts                specOpts;
     specOpts.bandWidth = 300;
     specOpts.preCoe = 0.54;
     specOpts.winFlag = 3;
@@ -161,8 +160,6 @@ void SpectrogramItem::calcImage()
     specOpts.is_adaptive_spec = true;
     m_specWorker->m_stop = true;
     qDebug() << __FUNCTION__ << "emit" << m_specWorker->m_stop;
-    connect(this, &SpectrogramItem::sigCalcSpec,
-            m_specWorker, &SpectrogramWorker::calcSpec);
     emit sigCalcSpec(params, specOpts, width(), m_isAllocate, m_pcmData);
 }
 
@@ -184,6 +181,8 @@ void SpectrogramItem::loadFile(const QString filePath)
 void SpectrogramItem::heightChangedSlot()
 {
     //qDebug() << __FUNCTION__;
+    if(m_pcmData.size() == 0)
+        return;
     m_isAllocate = false;
     calcImage();
     update();
@@ -191,6 +190,8 @@ void SpectrogramItem::heightChangedSlot()
 void SpectrogramItem::widthChangedSlot()
 {
     //qDebug() << __FUNCTION__;
+    if(m_pcmData.size() == 0)
+        return;
     m_isAllocate = false;
     calcImage();
     update();

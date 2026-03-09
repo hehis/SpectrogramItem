@@ -14,6 +14,12 @@
 #include "ColorMapFactory.h"
 
 
+struct SpectTask
+{
+    StudioSepFrameParams params;
+    StudioSpecOpts opts;
+};
+
 class SpectrogramWorker : public QObject{
     Q_OBJECT
 public:
@@ -25,6 +31,11 @@ public:
     {
 
     }
+
+    void process();
+
+
+
     bool                          m_stop{false};
 signals:
     void sigCalcFinished(QImage img);
@@ -33,6 +44,8 @@ private:
 
     QVector<int>                  m_where;
     QMutex                        m_mutex;
+
+    QByteArray                    m_curPcmData;
 };
 
 class SpectrogramItem : public QQuickPaintedItem

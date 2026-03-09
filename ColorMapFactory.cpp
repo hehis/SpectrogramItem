@@ -1,4 +1,4 @@
-#include "ColorMapFactory.h"
+﻿#include "ColorMapFactory.h"
 
 #include <QFileInfo>
 #include <QUuid>
@@ -58,8 +58,6 @@ uint32_t ColorMapFactory::getColor(float &value, ColorMapType type)
             return calcLerp(value, cividisData);
         case ColorMapType::Github:
             return calcLerp(value, githubData);
-        default:
-            return getGray(value);
     }
 }
 
